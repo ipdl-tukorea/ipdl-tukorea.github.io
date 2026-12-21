@@ -1,0 +1,36 @@
+{
+  "_설명": "자동 수집(OpenAlex·ORCID)을 보충하는 파일입니다. overrides = 자동 수집된 논문 고치기/숨기기(doi 또는 title로 찾음), extra = DB에 없는 논문(심사 중 원고 등) 직접 추가. category: ij 국제저널, ic 국제학술대회, dj 국내저널, dc 국내학술대회, ms 심사중/프리프린트",
+  "overrides": [
+    { "title": "DESIGN AND ANLYSIS OF REINFORCING DISTRESSED BRIDGE ABUTMENTS", "hide": true, "note": "동명이인 논문" },
+    { "doi": "10.2139/ssrn.6045180", "hide": true, "note": "관리표에서 홈페이지 비표시(P003)" },
+    { "doi": "10.2139/ssrn.5528627", "hide": true, "note": "2026 SSRN 버전과 중복되는 이전 버전" },
+    { "doi": "10.2139/ssrn.5138414", "newTitle": "Transformer Model-Based Monitoring Technique for Pipelines Corrosion", "authors": ["Jongjae Lee", "Gibum Joung", "Hong Gi Park", "Su Sik Bang"], "corr": [3], "status": "Under Review", "venue": "IEEE Access" },
+    { "doi": "10.1097/01.tp.0001251284.40094.2b", "category": "ic", "note": "Conference abstract", "newTitle": "Edge-AI-Enabled Aptamer Impedance Biosensor for Real-Time Point-of-Care Tacrolimus Therapeutic Drug Monitoring" },
+    { "doi": "10.5370/kiee.2026.75.7.1524", "newTitle": "인공지능 기반 전력 설비 이상 탐지를 위한 다변량 시계열 윈도우 크기 최적화 기법", "authors": ["기나혜", "양동제", "이선우", "김병훈", "방수식"], "venue": "대한전기학회논문지", "figure": "assets/img/papers/P028.jpg" },
+    { "doi": "10.5573/ieie.2022.59.5.31", "newTitle": "시간-주파수 분석을 통한 초음파 신호 간의 시간 차 추정", "authors": ["방수식", "이승우", "김성섭", "권영민"], "venue": "전자공학회논문지", "figure": "assets/img/papers/P029.jpg" },
+    { "doi": "10.7734/coseik.2018.31.6.367", "newTitle": "전기적 신호의 반사파 측정법을 적용한 부식 진단 기술의 개발 및 시뮬레이션", "authors": ["윤승현", "방수식", "신용준", "임윤묵"], "venue": "한국전산구조공학회논문집" },
+    { "doi": "10.1109/tim.2026.3660412", "figure": "assets/img/papers/P007.jpg", "corr": [7] },
+    { "doi": "10.1016/j.measurement.2025.119504", "figure": "assets/img/papers/P008.jpg", "corr": [3] },
+    { "doi": "10.1109/tie.2023.3274867", "figure": "assets/img/papers/P009.jpg" },
+    { "doi": "10.1109/tasc.2023.3254495", "figure": "assets/img/papers/P010.jpg" },
+    { "doi": "10.1109/tasc.2023.3240379", "figure": "assets/img/papers/P011.jpg" },
+    { "doi": "10.1109/tasc.2023.3237126", "figure": "assets/img/papers/P012.jpg" }
+  ],
+  "extra": [
+    {
+      "title": "Robust Defect Localization in Guided-Wave Testing of Pipelines: A Self-Semi-Supervised Learning Framework",
+      "authors": ["Gyu Dong Kim", "Young Eun Choi", "Hong Gi Park", "Kwangeon Kim", "Su Sik Bang"],
+      "corr": [4], "venue": "IEEE Transactions on Industrial Informatics", "year": 2026, "category": "ms", "status": "Under Review"
+    },
+    {
+      "title": "Enhancement of Time-Frequency Domain Reflectometry for HTS Cables via Connector Distortion Compensation",
+      "authors": ["Gyeong Hwan Ji", "Su Sik Bang", "Seung-Jin Chang"],
+      "venue": "IEEE Transactions on Applied Superconductivity", "year": 2026, "category": "ms", "status": "Under Review"
+    },
+    {
+      "title": "Edge-AI-Assisted Aptamer Impedance Biosensor for Tacrolimus Monitoring in Whole Blood: Analytical and Patient-Wise Clinical Evaluation",
+      "authors": ["Hyun-Su Park", "Jongjae Lee", "In-Woo Park", "Chang-Sub Kim", "Jung-Won Rho", "Honglin Piao", "Ji-Soo Yeo", "Jae-Suk Sung", "Su Sik Bang", "Joo-Han Lee", "Heon-Jin Choi"],
+      "venue": "ACS Sensors", "year": 2026, "category": "ms", "status": "Under Review"
+    }
+  ]
+}
