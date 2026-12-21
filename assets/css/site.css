@@ -73,6 +73,7 @@ button { font: inherit; cursor: pointer; }
 .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--bg-mint); color: var(--teal-dark); white-space: nowrap; }
 .tag.navy { background: #e6ecf5; color: var(--navy); }
 .tag.gray { background: #eef0f3; color: var(--muted); }
+.tag.soon { background: #eef3fb; color: #2f6fb3; }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 8px; font-weight: 700; background: var(--teal); color: #fff; }
 .btn:hover { background: var(--teal-dark); color: #fff; }
 .btn.ghost { background: transparent; border: 1px solid rgba(255,255,255,.5); }

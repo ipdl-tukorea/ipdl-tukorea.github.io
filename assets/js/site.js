@@ -4,6 +4,21 @@
 (function () {
   'use strict';
   const D = window.IPDL;
+
+  /* 연구과제 상태: period("YYYY.MM – YYYY.MM")와 오늘 날짜로 자동 판단 (예정 / 진행중 / 종료) */
+  (function () {
+    const now = new Date();
+    const ym = now.getFullYear() * 100 + now.getMonth() + 1;
+    const rank = { '진행중': 0, '예정': 1, '종료': 2 };
+    (D.projects || []).forEach(p => {
+      const m = String(p.period || '').match(/(\d{4})\.(\d{1,2})\D+(\d{4})\.(\d{1,2})/);
+      if (!m) return;
+      p._s = +m[1] * 100 + +m[2]; p._e = +m[3] * 100 + +m[4];
+      p.status = ym < p._s ? '예정' : ym > p._e ? '종료' : '진행중';
+    });
+    D.projects.sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3)
+      || (a.status === '종료' ? (b._e || 0) - (a._e || 0) : (b._s || 0) - (a._s || 0)));
+  })();
   const P = (window.IPDL_PUBLICATIONS && window.IPDL_PUBLICATIONS.items) || [];
   const page = document.body.dataset.page;
 
@@ -294,12 +309,12 @@
   function renderProjects() {
     main().innerHTML = pageHead('Research', 'Projects', '수행 중이거나 수행한 연구과제') + `
       <section class="section"><div class="wrap">
-        <div class="tabs" role="tablist">${['전체', '진행중', '완료'].map((s, i) => `<button role="tab" data-s="${s}" aria-selected="${i === 0}">${s}<span class="n">${s === '전체' ? D.projects.length : D.projects.filter(p => p.status === s).length}</span></button>`).join('')}</div>
+        <div class="tabs" role="tablist">${['전체', '진행중', '예정', '종료'].filter(s => s === '전체' || D.projects.some(p => p.status === s)).map((s, i) => `<button role="tab" data-s="${s}" aria-selected="${i === 0}">${s}<span class="n">${s === '전체' ? D.projects.length : D.projects.filter(p => p.status === s).length}</span></button>`).join('')}</div>
         <div class="projects" id="plist"></div></div></section>`;
     const render = s => {
       const list = D.projects.filter(p => s === '전체' || p.status === s);
       $('#plist').innerHTML = list.map(p => `<div class="project">
-        <span class="tag ${p.status === '진행중' ? '' : 'gray'}">${esc(p.status)}</span>
+        <span class="tag ${p.status === '진행중' ? '' : p.status === '예정' ? 'soon' : 'gray'}">${esc(p.status)}</span>
         <div><div class="t">${esc(p.title)}</div><div class="a">${esc(p.agency)}</div></div>
         <div class="p">${esc(p.period)}<div class="r">${esc(p.role)}</div></div></div>`).join('');
     };
