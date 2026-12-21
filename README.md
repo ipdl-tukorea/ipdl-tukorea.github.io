@@ -51,3 +51,16 @@ powershell -ExecutionPolicy Bypass -File scripts/update-publications.ps1
 
 - 저자 중 **방수식 교수는 굵게**, IPDL 학생은 밑줄로 표시합니다. 학생은 `members`/`alumni`의 영문·국문 이름과 `aliases`로 찾습니다.
 - 교신저자(*)는 `publications-manual.json`의 `corr`(0부터 센 저자 순번)로 지정합니다.
+- 연구과제의 진행중·종료·예정은 `period`(예: `2024.10 – 2026.09`)를 보고 화면에서 자동으로 정합니다. `status`는 고칠 필요가 없습니다.
+
+## 한글/영문 (KO / EN)
+
+- 오른쪽 위 KO/EN 버튼으로 바꿉니다. 선택은 방문자 브라우저에 저장됩니다.
+- 화면 문구는 `assets/js/site.js`, 데이터 문장(소식·과제·갤러리 등)의 영문은 `data/i18n-en.js` 사전에 있습니다.
+- **소식·과제·갤러리를 새로 넣으면** `i18n-en.js`에도 같은 한글 문장을 왼쪽에, 영문을 오른쪽에 추가하세요. 빠지면 EN 화면에서 한글로 보입니다.
+- 국내 논문·특허 제목은 원문(한글) 그대로 둡니다.
+- 연구 Overview 그림은 `overview.svg`(한글)와 `overview-en.svg`(영문) 두 장입니다.
+
+## 수정 후 반영이 안 보일 때
+
+- GitHub Pages는 파일을 약 10분간 브라우저에 캐시합니다. 각 HTML의 `site.css`, `site.js` 등 링크 끝 `?v=숫자`를 바꾸면 바로 새 파일을 받습니다.
