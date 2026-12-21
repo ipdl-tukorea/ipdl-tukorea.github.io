@@ -189,13 +189,13 @@ window.IPDL = {
      (상위 25% 이하 Q1, 50% 이하 Q2, 75% 이하 Q3, 그 외 Q4).
      names 는 논문 DB에 찍히는 저널명 표기들입니다. 매년 6월 JCR 발표 후 갱신하세요. */
   journals: [
-    { names: ["IEEE Transactions on Industrial Electronics"], index: "SCIE", if: 7.4, top: 4.3 },
-    { names: ["IEEE Transactions on Instrumentation and Measurement"], index: "SCIE", if: 7.0, top: 5.6 },
-    { names: ["Measurement"], index: "SCIE", if: 6.1, top: 10.3 },
-    { names: ["IEEE Sensors Journal"], index: "SCIE", if: 4.5, top: 24.1 },
-    { names: ["IEEE Access"], index: "SCIE", if: 3.6, top: 41.8, check: "JCR 2024 기준 값, 최신 값 확인 필요" },
-    { names: ["IEEE Transactions on Applied Superconductivity"], index: "SCIE", if: 1.8, top: 72.0 },
-    { names: ["Physica C: Superconductivity and its Applications", "Physica C Superconductivity"], index: "SCIE", if: 1.5, top: 75.9 }
+    { names: ["IEEE Transactions on Industrial Electronics"], publisher: "IEEE", index: "SCIE", if: 7.4, top: 4.3 },
+    { names: ["IEEE Transactions on Instrumentation and Measurement"], publisher: "IEEE", index: "SCIE", if: 7.0, top: 5.6 },
+    { names: ["Measurement"], publisher: "Elsevier", index: "SCIE", if: 6.1, top: 10.3 },
+    { names: ["IEEE Sensors Journal"], publisher: "IEEE", index: "SCIE", if: 4.5, top: 24.1 },
+    { names: ["IEEE Access"], publisher: "IEEE", index: "SCIE", if: 3.6, top: 41.8, check: "JCR 2024 기준 값, 최신 값 확인 필요" },
+    { names: ["IEEE Transactions on Applied Superconductivity"], publisher: "IEEE", index: "SCIE", if: 1.8, top: 72.0 },
+    { names: ["Physica C: Superconductivity and its Applications", "Physica C Superconductivity"], publisher: "Elsevier", index: "SCIE", if: 1.5, top: 75.9 }
   ],
 
   joinUs: {

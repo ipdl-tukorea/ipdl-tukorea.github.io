@@ -78,9 +78,11 @@
       const j = JMAP[norm(p.venue)];
       if (!j) return '';
       const q = quart(j.top);
-      return `<div class="metrics"><span class="q q${q}">Q${q}</span><span>JCR 상위 ${j.top}%</span><span>IF ${j.if.toFixed(1)}</span><span class="idx">${esc(j.index)}</span></div>`;
+      const pub = j.publisher ? `<span class="pub pub-${esc(j.publisher.toLowerCase())}">${esc(j.publisher)}</span>` : '';
+      return `<div class="metrics">${pub}<span class="q q${q}">Q${q}</span><span>JCR 상위 ${j.top}%</span><span>IF ${j.if.toFixed(1)}</span><span class="idx">${esc(j.index)}</span></div>`;
     }
-    if (p.index) return `<div class="metrics"><span class="idx kci">${esc(p.index)}</span></div>`;
+    if (p.index) return `<div class="metrics">${String(p.index).split('·').map(s => s.trim()).filter(Boolean)
+      .map(s => `<span class="idx ${/scopus/i.test(s) ? 'scopus' : /우수/.test(s) ? 'kci best' : 'kci'}">${esc(s)}</span>`).join('')}</div>`;
     return '';
   }
 
@@ -108,7 +110,7 @@
     const el = document.createElement('header');
     el.className = 'site-header';
     el.innerHTML = `<div class="bar">
-      <a class="brand" href="index.html" aria-label="${esc(D.lab.nameKo)} 홈"><img src="assets/img/mark-navy.png" alt=""><span class="brand-txt"><b>IPDL</b><small>Intelligent Prognostics<br>&amp; Diagnostics Lab.</small></span></a>
+      <a class="brand" href="index.html" aria-label="${esc(D.lab.nameKo)} 홈"><img class="sym" src="assets/img/mark-navy.png" alt=""><img class="wm" src="assets/img/wordmark-navy.png" alt="IPDL — Intelligent Prognostics &amp; Diagnostics Lab."></a>
       <button class="menu-btn" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button>
       <nav class="nav" aria-label="주 메뉴">${links}</nav></div>`;
     document.body.prepend(el);
@@ -125,7 +127,7 @@
     el.className = 'site-footer';
     el.innerHTML = `<div class="wrap">
       <div>
-        <div class="brand foot"><img src="assets/img/mark-white.png" alt=""><span class="brand-txt"><b>IPDL</b><small>Intelligent Prognostics<br>&amp; Diagnostics Lab.</small></span></div>
+        <div class="brand foot"><img class="sym" src="assets/img/mark-white.png" alt=""><img class="wm" src="assets/img/wordmark-white.png" alt="IPDL — Intelligent Prognostics &amp; Diagnostics Lab."></div>
         <div>${esc(L.univ)} ${esc(L.nameKo)}</div>
         <div>${esc(L.address)}</div>
         <div>T. ${esc(L.tel)} · E. <a href="mailto:${esc(L.email)}">${esc(L.email)}</a></div>

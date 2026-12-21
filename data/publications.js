@@ -227,7 +227,7 @@ window.IPDL_PUBLICATIONS = {
                       "url":  null,
                       "category":  "dj",
                       "status":  null,
-                      "index":  "KCI 등재",
+                      "index":  "KCI 등재 · SCOPUS",
                       "printed":  true,
                       "note":  null,
                       "cited":  0,

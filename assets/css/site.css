@@ -120,7 +120,7 @@ button { font: inherit; cursor: pointer; }
 .area-detail h2 { font-size: 26px; color: var(--navy); margin: 4px 0 2px; }
 .area-detail .en { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
 .area-detail img { border-radius: var(--radius); width: 100%; aspect-ratio: 4/3; object-fit: cover; }
-.overview-img { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; background: #fff; margin-top: 12px; }
+.overview-img { display: block; width: 100%; height: auto; border-radius: 20px; margin-top: 12px; box-shadow: 0 18px 40px -18px rgba(6,18,38,.55); }
 
 /* ---------- Home lists ---------- */
 .home-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; }
@@ -350,6 +350,12 @@ button { font: inherit; cursor: pointer; }
 .metrics .q4 { background: #8c94a3; }
 .metrics .idx { background: transparent; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
 .metrics .idx.kci { border-color: #b8d6d3; color: var(--teal-dark); font-weight: 700; }
+.metrics .idx.kci.best { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
+.metrics .idx.scopus { border-color: #f0b27a; color: #c25a0a; font-weight: 700; background: #fff6ee; }
+.metrics .pub { color: #fff; letter-spacing: .02em; }
+.metrics .pub-ieee { background: #00629b; }
+.metrics .pub-elsevier { background: #e9711c; }
+.metrics .pub-mdpi { background: #4f5671; }
 .pub-mini .metrics { margin-top: 5px; }
 @media (max-width: 720px) {
   .mgrid { grid-template-columns: 1fr; }
@@ -359,20 +365,14 @@ button { font: inherit; cursor: pointer; }
 }
 
 /* ---------- Brand (new IPDL mark) ---------- */
-.brand { display: inline-flex; align-items: center; gap: 14px; color: var(--navy); }
-.brand img { height: 46px; width: 46px; }
-.brand-txt { display: flex; align-items: center; gap: 14px; padding-left: 14px; border-left: 1px solid #c9d3df; line-height: 1.2; }
-.brand-txt b { font-size: 24px; font-weight: 900; letter-spacing: .2em; color: var(--navy); margin-right: -.2em; }
-.brand-txt small { font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); line-height: 1.35; }
-.brand:hover .brand-txt b { color: var(--navy); }
-.brand.foot img { height: 52px; width: 52px; }
-.brand.foot .brand-txt { border-left-color: rgba(255,255,255,.25); }
-.brand.foot .brand-txt b { color: #fff; }
-.brand.foot .brand-txt small { color: #9fb0c8; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--navy); }
+.brand img.sym { height: 50px; width: 50px; }
+.brand img.wm { height: 44px; width: auto; }
+.brand.foot img.sym { height: 58px; width: 58px; }
+.brand.foot img.wm { height: 50px; }
 .site-footer .brand { margin-bottom: 16px; }
 .page-head { position: relative; overflow: hidden; }
 .page-head::after { content: ''; position: absolute; right: -40px; top: 50%; width: 300px; height: 300px; transform: translateY(-50%); background: url('../img/mark-white.png') center / contain no-repeat; opacity: .07; pointer-events: none; }
-@media (max-width: 720px) { .brand-txt small { display: none; } .brand img { height: 40px; width: 40px; } }
-.brand, .brand-txt { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 720px) { .brand img.sym { height: 40px; width: 40px; } .brand img.wm { height: 36px; } }
+.brand { flex-shrink: 0; white-space: nowrap; }
 .site-header .bar { max-width: 1240px; }
-@media (max-width: 1180px) { .site-header .brand-txt small { display: none; } }
