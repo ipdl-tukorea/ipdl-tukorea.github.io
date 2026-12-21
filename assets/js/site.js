@@ -20,7 +20,7 @@
   ];
 
   const CAT = {
-    ij: '국제 저널', ic: '국제 학술대회', dj: '국내 저널', dc: '국내 학술대회', ms: '심사 중 · 프리프린트', etc: '기타'
+    ij: '국제 저널', ic: '국제 학술대회', dj: '국내 저널', dc: '국내 학술대회', ms: '심사 중', etc: '기타'
   };
   const MONTHS = ['', 'Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'Jun.', 'Jul.', 'Aug.', 'Sep.', 'Oct.', 'Nov.', 'Dec.'];
 
@@ -53,7 +53,35 @@
       return h;
     });
     if (parts.length <= 1) return parts.join('');
-    return parts.slice(0, -1).join(', ') + (parts.length > 2 ? ', and ' : ' and ') + parts[parts.length - 1];
+    const ko = list.some(a => /[\uac00-\ud7a3]/.test(a));
+    const last = ko ? ' 및 ' : (parts.length > 2 ? ', and ' : ' and ');
+    return parts.slice(0, -1).join(', ') + last + parts[parts.length - 1];
+  }
+
+  /* 특허 발명자 문자열("A, B 및 C")에도 같은 강조 적용 */
+  function namesHtml(str) {
+    return esc(str).split(/(,\s*|\s+및\s+|\s+and\s+)/).map(tok => {
+      const k = norm(tok);
+      if (!k || /^(,|및|and)$/.test(tok.trim())) return tok;
+      if (PROF_KEYS.has(k) || /bang$/.test(k) && /^s/.test(k)) return '<b>' + tok + '</b>';
+      if (STUDENT_KEYS.has(k)) return '<u>' + tok + '</u>';
+      return tok;
+    }).join('');
+  }
+
+  /* 저널 지표: Q등급 + JCR 상위 % + IF */
+  const JMAP = {};
+  (D.journals || []).forEach(j => j.names.forEach(n => { JMAP[norm(n)] = j; }));
+  const quart = top => top <= 25 ? 1 : top <= 50 ? 2 : top <= 75 ? 3 : 4;
+  function metricsHtml(p) {
+    if (p.category === 'ij') {
+      const j = JMAP[norm(p.venue)];
+      if (!j) return '';
+      const q = quart(j.top);
+      return `<div class="metrics"><span class="q q${q}">Q${q}</span><span>JCR 상위 ${j.top}%</span><span>IF ${j.if.toFixed(1)}</span><span class="idx">${esc(j.index)}</span></div>`;
+    }
+    if (p.index) return `<div class="metrics"><span class="idx kci">${esc(p.index)}</span></div>`;
+    return '';
   }
 
   function venueHtml(p) {
@@ -61,8 +89,13 @@
     if (p.status) bits.push(esc(p.status));
     if (p.volume) bits.push('vol. ' + esc(p.volume));
     if (p.issue) bits.push('no. ' + esc(p.issue));
-    if (p.pages) bits.push((String(p.pages).includes('-') ? 'pp. ' : 'p. ') + esc(p.pages));
-    if (p.year && p.category !== 'ms') bits.push((p.month ? MONTHS[p.month] + ' ' : '') + p.year);
+    // IEEE 저널의 '1-5' 같은 값은 실제 쪽수가 아니라 논문 내부 쪽수이므로 표시하지 않음
+    const pg = String(p.pages || '');
+    if (pg && !/^1-\d+$/.test(pg)) bits.push(/^Art/.test(pg) ? esc(pg) : (pg.includes('-') ? 'pp. ' : 'p. ') + esc(pg));
+    if (p.year && p.category !== 'ms') {
+      const ko = p.category === 'dj' || p.category === 'dc';
+      bits.push(ko ? p.year + (p.month ? '. ' + String(p.month).padStart(2, '0') + '.' : '.') : (p.month ? MONTHS[p.month] + ' ' : '') + p.year);
+    }
     return bits.join(', ');
   }
 
@@ -75,7 +108,7 @@
     const el = document.createElement('header');
     el.className = 'site-header';
     el.innerHTML = `<div class="bar">
-      <a class="brand" href="index.html" aria-label="${esc(D.lab.nameKo)} 홈"><img src="assets/img/logo.png" alt="IPDL — ${esc(D.lab.nameEn)}"></a>
+      <a class="brand" href="index.html" aria-label="${esc(D.lab.nameKo)} 홈"><img src="assets/img/mark-navy.png" alt=""><span class="brand-txt"><b>IPDL</b><small>Intelligent Prognostics<br>&amp; Diagnostics Lab.</small></span></a>
       <button class="menu-btn" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button>
       <nav class="nav" aria-label="주 메뉴">${links}</nav></div>`;
     document.body.prepend(el);
@@ -92,7 +125,7 @@
     el.className = 'site-footer';
     el.innerHTML = `<div class="wrap">
       <div>
-        <img src="assets/img/logo-wide.png" alt="IPDL">
+        <div class="brand foot"><img src="assets/img/mark-white.png" alt=""><span class="brand-txt"><b>IPDL</b><small>Intelligent Prognostics<br>&amp; Diagnostics Lab.</small></span></div>
         <div>${esc(L.univ)} ${esc(L.nameKo)}</div>
         <div>${esc(L.address)}</div>
         <div>T. ${esc(L.tel)} · E. <a href="mailto:${esc(L.email)}">${esc(L.email)}</a></div>
@@ -114,8 +147,7 @@
     const L = D.lab;
     const journals = P.filter(p => p.category === 'ij' || p.category === 'dj').length;
     const ongoing = D.projects.filter(p => p.status === '진행중');
-    const featured = P.filter(p => p.figure && p.category !== 'ms').slice(0, 3);
-    const recent = P.filter(p => p.category !== 'ms').slice(0, 5);
+    const recent = P.filter(p => p.category === 'ij').slice(0, 5);
     main().innerHTML = `
       <section class="hero"><div class="wrap">
         <div class="label">${esc(L.univEn)}</div>
@@ -128,7 +160,7 @@
       <div class="wrap"><div class="stats">
         <div class="stat"><b>${journals}</b><span>학술지 논문</span></div>
         <div class="stat"><b>${P.filter(p => p.category === 'ic' || p.category === 'dc').length}</b><span>학술대회 논문</span></div>
-        <div class="stat"><b>${D.patents.length}</b><span>특허</span></div>
+        <div class="stat"><b>${D.patents.filter(p => p.status === '등록').length}</b><span>등록 특허</span></div>
         <div class="stat"><b>${ongoing.length}</b><span>진행 중 연구과제</span></div>
       </div></div>
 
@@ -141,26 +173,18 @@
         </div>
       </div></section>
 
-      ${featured.length ? `<section class="section soft"><div class="wrap">
-        <div class="sec-title"><div><h2>Featured Publications</h2><div class="sub">최근 주요 연구 성과</div></div><a class="more" href="publications.html">전체 논문 →</a></div>
-        <div class="feature-pubs">${featured.map(p => `
-          <a class="card feature-pub" href="${esc(pubLink(p))}" target="_blank" rel="noopener">
-            <div class="fig" style="background-image:url('${esc(p.figure)}')"></div>
-            <div class="body"><div class="t">${esc(p.title)}</div><div class="v">${esc(p.venue)} · ${p.year}</div></div></a>`).join('')}
-        </div></div></section>` : ''}
-
-      <section class="section"><div class="wrap home-grid">
+      <section class="section soft"><div class="wrap home-grid">
         <div>
           <div class="sec-title"><h2>Lab News</h2><a class="more" href="news.html">전체 소식 →</a></div>
           <ul class="news-list">${D.news.slice(0, 6).map(n => `<li><span class="date">${esc(n.date)}</span><span><span class="tag">${esc(n.tag)}</span>${esc(n.text)}</span></li>`).join('')}</ul>
         </div>
         <div>
-          <div class="sec-title"><h2>Recent Papers</h2><a class="more" href="publications.html">전체 논문 →</a></div>
-          <ul class="pub-mini">${recent.map(p => `<li><a class="t" href="${esc(pubLink(p))}" target="_blank" rel="noopener">${esc(p.title)}</a><div class="v">${esc(p.venue)} · ${p.year}</div></li>`).join('')}</ul>
+          <div class="sec-title"><h2>Recent Journal Papers</h2><a class="more" href="publications.html">전체 논문 →</a></div>
+          <ul class="pub-mini">${recent.map(p => `<li><a class="t" href="${esc(pubLink(p))}" target="_blank" rel="noopener">${esc(p.title)}</a><div class="v">${esc(p.venue)} · ${p.year}</div>${metricsHtml(p)}</li>`).join('')}</ul>
         </div>
       </div></section>
 
-      <section class="section soft"><div class="wrap">
+      <section class="section"><div class="wrap">
         <div class="sec-title"><div><h2>Ongoing Projects</h2><div class="sub">진행 중인 연구과제</div></div><a class="more" href="projects.html">전체 과제 →</a></div>
         <ul class="proj-mini">${ongoing.slice(0, 6).map(p => `<li><span class="t">${esc(p.title)}</span><span class="a">${esc(p.agency)}</span></li>`).join('')}</ul>
       </div></section>
@@ -182,7 +206,7 @@
             <div class="kw">${a.keywords.map(k => `<span class="tag">${esc(k)}</span>`).join('')}</div>
             <p class="partners"><b>연구 파트너</b> · ${esc(a.partners)}</p></div></div>`).join('')}
         <div class="sec-title" style="margin-top:48px"><h2>Overview</h2></div>
-        <img class="overview-img" src="assets/img/research/overview.png" alt="Wave 기반 진단 기술과 산업 데이터 처리 연구 개요 및 협력 연구기관">
+        <img class="overview-img" src="assets/img/research/overview.svg" alt="연구 흐름(계측, 신호·데이터 처리, AI 진단·예측, 산업 현장 적용)과 Wave 기반 진단 기술, 산업 데이터 처리 두 연구 분야 및 협력 연구기관">
       </div></section>`;
   }
 
@@ -218,37 +242,50 @@
       </div></section>`;
   }
 
-  /* ---------- Members ---------- */
+  /* ---------- Members (벤치마크 배치: Current / Alumni 탭, 구분별 2열 가로 카드) ---------- */
   function renderMembers() {
-    const groups = [['graduate', '대학원생'], ['undergrad', '학부연구생'], ['alumni', '졸업생']];
-    const count = g => g === 'alumni' ? D.alumni.length : D.members.filter(m => m.group === g).length;
-    main().innerHTML = pageHead('People', 'Members', `IPDL 연구원 · 학생연구실 ${D.lab.studentRoom}`) + `
-      <section class="section"><div class="wrap">
-        <div class="tabs" role="tablist">${groups.map(([g, l], i) => `<button role="tab" data-g="${g}" aria-selected="${i === 0}">${l}<span class="n">${count(g)}</span></button>`).join('')}</div>
-        <div id="mlist"></div>
-      </div></section>`;
+    const card = m => `<article class="mcard">
+        ${m.photo ? `<img src="${m.photo}" alt="${esc(m.nameKo)} 사진" loading="lazy">` : '<div class="nophoto">사진 준비 중</div>'}
+        <div>
+          <h3>${esc(m.nameKo)}<small>${esc(m.nameEn)}</small></h3>
+          <div class="course">${esc(m.course)}${m.role ? ' · ' + esc(m.role) : ''}${m.cohort ? ' · ' + esc(m.cohort) : ''}</div>
+          ${m.award ? `<div class="award">${esc(m.award)}</div>` : ''}
+          ${m.interests && m.interests.length ? `<div class="lbl">Research Interests</div><div class="val">${m.interests.map(esc).join(' · ')}</div>` : ''}
+          ${m.email ? `<div class="lbl">E-mail</div><div class="val"><a href="mailto:${esc(m.email)}">${esc(m.email)}</a></div>` : ''}
+        </div></article>`;
+    const alumCard = a => `<article class="mcard">
+        ${a.photo ? `<img src="${a.photo}" alt="${esc(a.nameKo)} 사진" loading="lazy">` : '<div class="nophoto">사진 준비 중</div>'}
+        <div>
+          <h3>${esc(a.nameKo)}<small>${esc(a.nameEn)}</small></h3>
+          <div class="course">${esc(a.degree)} · ${esc(a.graduated)} 졸업</div>
+          ${a.thesis ? `<div class="lbl">Thesis</div><div class="val">${esc(a.thesis)}</div>` : ''}
+          ${a.next ? `<div class="lbl">Current</div><div class="val">${esc(a.next)}</div>` : ''}
+        </div></article>`;
+    const group = (title, list, soft) => list.length ? `<section class="mgroup${soft ? ' soft' : ''}"><div class="wrap">
+        <h2 class="mgroup-h">${title}</h2><div class="mgrid">${list.map(card).join('')}</div></div></section>` : '';
+
+    main().innerHTML = pageHead('People', 'Members', `연구실 재학생(대학원생, 학부연구생)과 졸업생입니다. · 학생연구실 ${D.lab.studentRoom}`) + `
+      <div class="wrap" style="padding-top:36px"><div class="tabs" role="tablist" aria-label="구성원 구분">
+        <button role="tab" data-g="current" aria-selected="true">Current Members</button>
+        <button role="tab" data-g="alumni" aria-selected="false">Alumni</button></div></div>
+      <div id="mlist"></div>`;
     const render = g => {
       if (g === 'alumni') {
-        $('#mlist').innerHTML = D.alumni.length ? `<div class="alumni">${D.alumni.map(a => `<div class="card alum">
-          <div class="photo" style="background-image:url('${a.photo || ''}')"></div>
-          <div><h3>${esc(a.nameKo)} <small style="font-weight:500;color:var(--muted)">${esc(a.nameEn)}</small></h3>
-          <div class="meta">${esc(a.degree)} · ${esc(a.graduated)} 졸업${a.next ? ' · ' + esc(a.next) : ''}</div>
-          ${a.thesis ? `<div class="thesis">학위논문: ${esc(a.thesis)}</div>` : ''}</div></div>`).join('')}</div>` : '<p class="empty">등록된 졸업생이 없습니다.</p>';
+        $('#mlist').innerHTML = D.alumni.length
+          ? `<section class="mgroup"><div class="wrap"><h2 class="mgroup-h">Alumni</h2><div class="mgrid">${D.alumni.map(alumCard).join('')}</div></div></section>`
+          : '<div class="wrap"><p class="empty">졸업생 정보는 구성원이 학위를 마치면 이곳에 추가됩니다.</p></div>';
         return;
       }
-      const list = D.members.filter(m => m.group === g);
-      $('#mlist').innerHTML = `<div class="members">${list.map(m => `<article class="card member">
-        <div class="photo" ${m.photo ? `style="background-image:url('${m.photo}')"` : ''}>${m.photo ? '' : '사진 준비 중'}</div>
-        <div class="body"><h3>${esc(m.nameKo)}<small>${esc(m.nameEn)}</small></h3>
-          <div class="course">${esc(m.course)}${m.role ? ' (' + esc(m.role) + ')' : ''} · ${esc(m.cohort)}</div>
-          ${m.award ? `<div class="award">${esc(m.award)}</div>` : ''}
-          <ul>${m.interests.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div></article>`).join('')}</div>`;
+      $('#mlist').innerHTML =
+        group('Graduate Students', D.members.filter(m => m.group === 'graduate'), false) +
+        group('Undergraduate Researchers', D.members.filter(m => m.group === 'undergrad'), true);
     };
     document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
       document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
       render(b.dataset.g);
     });
-    render('graduate');
+    render(location.hash === '#alumni' ? 'alumni' : 'current');
+    if (location.hash === '#alumni') document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.g === 'alumni'));
   }
 
   /* ---------- Projects ---------- */
@@ -271,83 +308,93 @@
     render('전체');
   }
 
-  /* ---------- Publications ---------- */
+  /* ---------- Publications (벤치마크 배치: 구분 탭 + 연도 막대 + 왼쪽 연도 열) ---------- */
   function renderPublications() {
-    const cats = ['all', 'ij', 'ic', 'dj', 'dc', 'ms', 'patent'].filter(c => c === 'all' || c === 'patent' || P.some(p => p.category === c));
-    const label = c => c === 'all' ? '전체 논문' : c === 'patent' ? '특허' : CAT[c];
-    const n = c => c === 'all' ? P.length : c === 'patent' ? D.patents.length : P.filter(p => p.category === c).length;
+    const KR_MONTH = d => { const [y, m, dd] = String(d || '').split('-'); return y ? y + (m ? '. ' + m + '.' : '.') + (dd ? ' ' + dd + '.' : '') : ''; };
+    const patYear = p => +String(p.status === '등록' ? p.regDate : p.appDate).slice(0, 4);
+    const patLink = p => p.noLink ? '' : (p.link || (p.country === '대한민국' ? 'https://doi.org/10.8080/' + p.appNo.replace(/\D/g, '') : ''));
+    const patList = D.patents.slice().sort((a, b) => String(b.status === '등록' ? b.regDate : b.appDate).localeCompare(String(a.status === '등록' ? a.regDate : a.appDate)));
+
+    const cats = ['ij', 'ic', 'dj', 'dc', 'ms', 'patent'].filter(c => c === 'patent' || P.some(p => p.category === c));
+    const label = c => c === 'patent' ? '특허' : CAT[c];
+    const n = c => c === 'patent' ? D.patents.length : P.filter(p => p.category === c).length;
     const updated = window.IPDL_PUBLICATIONS ? window.IPDL_PUBLICATIONS.updated : '';
-    main().innerHTML = pageHead('Publications', 'Publications', '국제·국내 학술지 논문, 학술대회 발표 및 특허') + `
+    let cat = location.hash ? decodeURIComponent(location.hash.slice(1)) : 'ij';
+    if (!cats.includes(cat)) cat = 'ij';
+    let year = null, q = '';
+
+    main().innerHTML = pageHead('Publications', 'Publications', '국제·국내 학술지 논문, 학술대회 발표 및 특허 실적입니다.') + `
       <section class="section"><div class="wrap">
-        <div class="tabs" role="tablist">${cats.map((c, i) => `<button role="tab" data-c="${c}" aria-selected="${i === 0}">${label(c)}<span class="n">${n(c)}</span></button>`).join('')}</div>
-        <div id="pubbody"></div>
-        <p class="updated">논문 목록은 OpenAlex·ORCID에서 자동으로 수집됩니다. 마지막 갱신: ${esc(updated)}</p>
-      </div></section>`;
-
-    let cat = 'all', year = null, q = '';
-
-    function shell() {
-      if (cat === 'patent') {
-        const sec = (r, t) => { const l = D.patents.filter(p => p.region === r); return l.length ? `<h3>${t}</h3>${l.map(p => `<div class="patent"><div>${esc(p.title)}</div><div class="n">${esc(p.number)}${p.country ? ' (' + esc(p.country) + ')' : ''}</div><div class="d">${esc(p.date)}</div></div>`).join('')}` : ''; };
-        $('#pubbody').innerHTML = `<div class="patents">${sec('international', 'International Patents')}${sec('domestic', 'Domestic Patents')}</div>`;
-        return;
-      }
-      $('#pubbody').innerHTML = `
+        <div class="tabs" role="tablist" aria-label="실적 구분">${cats.map(c => `<button role="tab" data-c="${c}" aria-selected="${c === cat}">${label(c)}<span class="n">${n(c)}</span></button>`).join('')}</div>
+        <p class="legend"><b>굵게</b> 방수식 교수 · <u>밑줄</u> IPDL 학생 · * 교신저자 · Q등급과 상위 %는 JCR 최신 기준</p>
         <div class="pub-tools">
-          <label class="search"><input type="search" id="q" placeholder="제목, 저자, 저널, 연도 검색" aria-label="논문 검색" value="${esc(q)}"></label>
-          <span class="legend"><b>굵게</b> 방수식 교수 · <u>밑줄</u> IPDL 학생 · * 교신저자</span>
+          <label class="search"><input type="search" id="q" placeholder="제목, 저자, 저널, 연도 검색" aria-label="실적 검색"></label>
+          <span class="count-line" id="cnt"></span>
         </div>
-        <div id="yb"></div><div id="plist"></div>`;
-      $('#q').oninput = e => { q = e.target.value; list(); };
-      list();
-    }
+        <div id="yb"></div><div id="plist"></div>
+        <p class="updated">논문은 OpenAlex·ORCID·Crossref(자동)와 DBpia, 특허는 KIPRIS에서 확인한 자료입니다. 게재일은 실제 출판(인쇄)일 기준입니다. 마지막 갱신: ${esc(updated)}</p>
+      </div></section>`;
+    $('#q').oninput = e => { q = e.target.value; list(); };
 
-    function filtered(ignoreYear) {
+    function items(ignoreYear) {
       const qq = q.trim().toLowerCase();
-      return P.filter(p => (cat === 'all' || p.category === cat)
-        && (ignoreYear || !year || String(p.year) === year)
+      if (cat === 'patent') return patList.filter(p => (ignoreYear || !year || String(patYear(p)) === year)
+        && (!qq || [p.title, p.inventors, p.appNo, p.regNo, p.country, patYear(p)].join(' ').toLowerCase().includes(qq)));
+      return P.filter(p => p.category === cat && (ignoreYear || !year || String(p.year) === year)
         && (!qq || [p.title, p.venue, p.year, (p.authors || []).join(' ')].join(' ').toLowerCase().includes(qq)));
     }
+    const yOf = it => cat === 'patent' ? patYear(it) : it.year;
 
     function yearbar() {
-      const base = filtered(true).filter(p => p.category !== 'ms');
-      const ys = base.map(p => p.year).filter(Boolean);
+      if (cat === 'ms') { $('#yb').innerHTML = ''; return; }
+      const ys = items(true).map(yOf).filter(Boolean);
       if (!ys.length) { $('#yb').innerHTML = ''; return; }
       const min = Math.min(...ys), max = Math.max(...ys);
       const counts = []; for (let y = min; y <= max; y++) counts.push([y, ys.filter(v => v === y).length]);
       const top = Math.max(...counts.map(c => c[1]));
-      $('#yb').innerHTML = `<div class="yearbar" aria-label="연도별 논문 수 (막대를 누르면 그 연도만 표시)">${counts.map(([y, c]) =>
+      $('#yb').innerHTML = `<div class="yearbar" aria-label="연도별 실적 수 (막대를 누르면 그 연도만 표시)">${counts.map(([y, c]) =>
         `<button class="${String(y) === year ? 'on' : ''}" data-y="${y}" aria-label="${y}년 ${c}건" title="${y}년 ${c}건"><span class="c">${c || ''}</span><span class="bar" style="height:${c ? Math.max(6, c / top * 80) : 2}px"></span></button>`).join('')}</div>
         <div class="yearlabels">${counts.map(([y]) => `<span>'${String(y).slice(2)}</span>`).join('')}</div>`;
       document.querySelectorAll('.yearbar button').forEach(b => b.onclick = () => { year = year === b.dataset.y ? null : b.dataset.y; list(); });
     }
 
+    const pubHtml = p => {
+      const link = pubLink(p);
+      return `<li class="entry">
+        ${link ? `<a class="t" href="${esc(link)}" target="_blank" rel="noopener">${esc(p.title)} <span class="ext">↗</span></a>` : `<span class="t">${esc(p.title)}</span>`}
+        <div class="au">${authorsHtml(p)}</div>
+        <div class="v">${venueHtml(p)}${p.note ? ` <span class="tag gray">${esc(p.note)}</span>` : ''}</div>
+        ${metricsHtml(p)}</li>`;
+    };
+    const patHtml = p => {
+      const link = patLink(p);
+      const kind = (p.country === '대한민국' ? '대한민국' : p.country) + ' 특허 ' + p.status;
+      const num = p.status === '등록' ? p.regNo : p.appNo;
+      const numTxt = p.country === '대한민국' ? '제' + num + '호' : num;
+      return `<li class="entry">
+        ${link ? `<a class="t" href="${esc(link)}" target="_blank" rel="noopener">${esc(p.title)} <span class="ext">↗</span></a>` : `<span class="t">${esc(p.title)}</span>`}
+        ${p.inventors ? `<div class="au">${namesHtml(p.inventors)}</div>` : ''}
+        <div class="v"><i>${esc(kind)}</i>, ${esc(numTxt)}, ${esc(KR_MONTH(p.status === '등록' ? p.regDate : p.appDate))}</div>
+        ${p.applicant ? `<div class="sub">${p.status === '등록' ? '권리자' : '출원인'}: ${esc(p.applicant.replace(/;\s*/g, ', '))}${p.status === '등록' ? ` · 출원 ${esc(p.appNo)} (${esc(KR_MONTH(p.appDate))})` : ''}</div>` : ''}
+      </li>`;
+    };
+
     function list() {
       yearbar();
-      const items = filtered(false);
-      const groups = {};
-      items.forEach(p => { const k = p.category === 'ms' ? 'Under Review / Preprint' : (p.year || '—'); (groups[k] = groups[k] || []).push(p); });
-      const keys = Object.keys(groups).sort((a, b) => (isNaN(b) ? 1e9 : b) - (isNaN(a) ? 1e9 : a));
-      $('#plist').innerHTML = `<div class="count-line">${year ? year + '년 · ' : ''}<b>${items.length}</b>건${year ? ' <a href="#" id="clr">· 전체 연도 보기</a>' : ''}</div>` +
-        (items.length ? keys.map(k => `<h2 class="year-h">${esc(k)}</h2>${groups[k].map(p => `
-          <article class="pub"><div>
-            <div class="t">${esc(p.title)}</div>
-            <div class="au">${authorsHtml(p)}</div>
-            <div class="v">${venueHtml(p)}</div>
-            <div class="meta"><span class="tag ${p.category[0] === 'd' ? 'navy' : ''}">${esc(CAT[p.category] || '')}</span>
-              ${p.note ? `<span class="tag gray">${esc(p.note)}</span>` : ''}
-              ${pubLink(p) ? `<a href="${esc(pubLink(p))}" target="_blank" rel="noopener">${p.doi ? 'DOI' : 'Link'} ↗</a>` : ''}
-              ${p.cited ? `<span class="tag gray">Cited ${p.cited}</span>` : ''}</div>
-          </div>${p.figure ? `<div class="fig" style="background-image:url('${esc(p.figure)}')" role="img" aria-label="대표 그림"></div>` : ''}</article>`).join('')}`).join('')
-          : '<p class="empty">검색 결과가 없습니다.</p>');
+      const L = items(false);
+      $('#cnt').innerHTML = `${esc(label(cat))} <b>${L.length}</b>건${year ? ` · ${year}년 <a href="#" id="clr">전체 연도 보기</a>` : ''}`;
+      const groups = new Map();
+      L.forEach(it => { const k = cat === 'ms' ? 'Under Review' : (yOf(it) || '—'); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); });
+      $('#plist').innerHTML = L.length ? [...groups].map(([k, arr]) => `<div class="ygroup"><div class="yh">${esc(k)}</div><ol class="entries">${arr.map(cat === 'patent' ? patHtml : pubHtml).join('')}</ol></div>`).join('')
+        : '<p class="empty">검색 결과가 없습니다.</p>';
       const clr = $('#clr'); if (clr) clr.onclick = e => { e.preventDefault(); year = null; list(); };
     }
 
     document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
       document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
-      cat = b.dataset.c; year = null; shell();
+      cat = b.dataset.c; year = null; history.replaceState(null, '', '#' + cat); list();
     });
-    shell();
+    list();
   }
 
   /* ---------- News ---------- */

@@ -159,21 +159,43 @@ window.IPDL = {
     { date: "2023.07.12", title: "2023 대한전기학회 하계학술대회", desc: "이종재 석사과정 논문 발표", photos: ["g14-1.jpg", "g14-2.jpg"] }
   ],
 
-  /* 특허: region = "international" | "domestic" */
+  /* 특허 (KIPRIS·Google Patents 확인, 2026.12.22)
+     status = "등록" | "출원" / country = "대한민국" | "미국"
+     appNo·appDate = 출원번호·출원일, regNo·regDate = 등록번호·등록일 (출원 상태면 비움)
+     link 는 국내 특허면 비워도 출원번호로 KIPRIS DOI 링크를 자동으로 만듭니다. */
   patents: [
-    { region: "international", title: "Multi-core cable fault classification system and method", number: "US 11,762,007", country: "USA", date: "2023.09" },
-    { region: "international", title: "Reflected-Wave Processing Apparatus", number: "US 10,942,210", country: "USA", date: "2021.03" },
-    { region: "domestic", title: "디지털 액자에 이미지를 제공하는 전자 장치 및 이의 동작 방법", number: "10-2024-0049241", date: "2024.04" },
-    { region: "domestic", title: "반사파계측법을 위한 강화학습 기반 기준 신호 설계를 수행하는 신호 설계 장치 및 신호 설계 방법", number: "10-2023-0110406", date: "2023.08" },
-    { region: "domestic", title: "배관 시스템 결함 모니터링 시스템의 검출 능력 향상 방법", number: "10-2023-0057921", date: "2023.05" },
-    { region: "domestic", title: "배관 고장 예측 장치 및 방법", number: "10-2193739", date: "2020.12" },
-    { region: "domestic", title: "반사파계측법을 이용한 케이블 진단 장치 및 방법", number: "10-2020-0164720", date: "2020.11" },
-    { region: "domestic", title: "반사파계측법을 이용한 케이블 진단 장치", number: "10-2020-0164721", date: "2020.11" },
-    { region: "domestic", title: "멀티코어 케이블 결함 분류 시스템 및 방법", number: "10-2180748", date: "2020.11" },
-    { region: "domestic", title: "시간 영역 반사파 계측법 및 일반 회귀 신경망을 이용한 케이블 모델링 시스템 및 방법", number: "10-2163619", date: "2020.09" },
-    { region: "domestic", title: "반사파 처리 장치", number: "10-2014582", date: "2019.08" },
-    { region: "domestic", title: "반사파 처리 장치", number: "10-1958299", date: "2019.03" },
-    { region: "domestic", title: "전기적 신호를 이용한 구조물 보강재 진단 방법 및 장치", number: "10-1904320", date: "2018.09" }
+    { status: "등록", country: "대한민국", title: "디지털 액자에 이미지를 제공하는 전자 장치 및 이의 동작 방법", inventors: "방수식, 이종재, 정기범, 최영은, 이슬인, 박시은, 양동제 및 양지웅", appNo: "10-2024-0049241", appDate: "2024-04-12", regNo: "10-3013367", regDate: "2026-08-28", applicant: "한국공학대학교 산학협력단" },
+    { status: "등록", country: "대한민국", title: "반사파 계측법을 이용한 케이블 진단 장치", inventors: "박대진, 손시호, 김남열, 장경훈, 신용준, 방수식, 이영호, 권구영 및 임호빈", appNo: "10-2020-0164721", appDate: "2020-11-30", regNo: "10-2984629", regDate: "2026-06-26", applicant: "엘에스전선 주식회사; 연세대학교 산학협력단" },
+    { status: "등록", country: "대한민국", title: "반사파 계측법을 이용한 케이블 진단 장치 및 방법", inventors: "김남열, 손시호, 박대진, 장경훈, 신용준, 방수식, 이영호, 권구영 및 임호빈", appNo: "10-2020-0164720", appDate: "2020-11-30", regNo: "10-2978023", regDate: "2026-06-11", applicant: "엘에스전선 주식회사; 연세대학교 산학협력단" },
+    { status: "등록", country: "대한민국", title: "반사파계측법을 위한 강화학습 기반 기준 신호 설계를 수행하는 신호 설계 장치 및 신호 설계 방법", inventors: "방수식", appNo: "10-2023-0110406", appDate: "2023-08-23", regNo: "10-2945328", regDate: "2026-03-24", applicant: "한국공학대학교 산학협력단" },
+    { status: "출원", country: "대한민국", title: "압전 트랜스듀서 어레이", inventors: "신한솔, 방수식, 김선혁, 도윤미, 이슬인 및 최영은", appNo: "10-2025-0101664", appDate: "2025-07-25", applicant: "한국전자통신연구원" },
+    { status: "등록", country: "대한민국", title: "산업용 IoT 디바이스의 전원 관리를 위한 일차전지 잔존용량 예측방법", inventors: "이승우, 권영민, 김성섭 및 방수식", appNo: "10-2021-0193808", appDate: "2021-12-31", regNo: "10-2868521", regDate: "2025-09-30", applicant: "한국전자기술연구원" },
+    { status: "출원", country: "대한민국", title: "센서 장치, 배관 결함 모니터링 장치 및 방법", inventors: "김선혁, 방수식, 도윤미, 권순현, 신영미, 이상금, 이종재 및 이좌형", appNo: "10-2024-0017631", appDate: "2024-02-05", applicant: "한국전자통신연구원" },
+    { status: "출원", country: "대한민국", title: "배관 시스템 결함 모니터링 시스템의 검출 능력 향상 방법", inventors: "", appNo: "10-2023-0057921", appDate: "2023-05", applicant: "", noLink: true },
+    { status: "등록", country: "미국", title: "Multi-core cable fault classification system and method", inventors: "Y.-J. Shin and S. S. Bang", appNo: "US 16/999,272", appDate: "2020-08-21", regNo: "US 11,762,007", regDate: "2023-09-19", applicant: "Industry Academic Cooperation Foundation of Yonsei University", link: "https://patents.google.com/patent/US11762007B2" },
+    { status: "등록", country: "대한민국", title: "마이데이터 관리 체계 기반의 에너지 빅데이터 시스템", inventors: "김성섭, 권영민, 이승우 및 방수식", appNo: "10-2021-0194204", appDate: "2021-12-31", regNo: "10-2508308", regDate: "2023-03-06", applicant: "한국전자기술연구원" },
+    { status: "등록", country: "대한민국", title: "계량기 사용 환경 정보를 연계한 에너지 빅데이터 시스템 및 운영 관리 방법", inventors: "김성섭, 권영민, 이승우 및 방수식", appNo: "10-2021-0194201", appDate: "2021-12-31", regNo: "10-2479258", regDate: "2022-12-15", applicant: "한국전자기술연구원" },
+    { status: "등록", country: "대한민국", title: "기온 보정 기반 전월 대비 가스 사용량 제공 방법", inventors: "방수식, 권영민, 이승우 및 김성섭", appNo: "10-2021-0193792", appDate: "2021-12-31", regNo: "10-2455121", regDate: "2022-10-12", applicant: "한국전자기술연구원" },
+    { status: "등록", country: "미국", title: "Reflected-wave processing apparatus", inventors: "S.-H. Sohn, S.-C. Han, H.-S. Yang, S.-W. Yim, Y.-J. Shin, G.-S. Lee, S.-S. Bang, Y.-H. Lee and G.-Y. Kwon", appNo: "US 16/345,694", appDate: "2016-11-22", regNo: "US 10,942,210", regDate: "2021-03-09", applicant: "Korea Electric Power Corporation", link: "https://patents.google.com/patent/US10942210B2" },
+    { status: "등록", country: "대한민국", title: "배관 고장 예측 장치 및 방법", inventors: "신용준, 방수식 및 이영호", appNo: "10-2019-0052359", appDate: "2019-05-03", regNo: "10-2193739", regDate: "2020-12-15", applicant: "연세대학교 산학협력단" },
+    { status: "등록", country: "대한민국", title: "멀티코어 케이블 결함 분류 시스템 및 방법", inventors: "신용준 및 방수식", appNo: "10-2019-0102640", appDate: "2019-08-21", regNo: "10-2180748", regDate: "2020-11-13", applicant: "연세대학교 산학협력단" },
+    { status: "등록", country: "대한민국", title: "시간 영역 반사파 계측법 및 일반 회귀 신경망을 이용한 케이블 모델링 시스템 및 방법", inventors: "신용준, 권구영, 방수식, 이건석 및 이영호", appNo: "10-2019-0085241", appDate: "2019-07-15", regNo: "10-2163619", regDate: "2020-09-29", applicant: "연세대학교 산학협력단" },
+    { status: "등록", country: "대한민국", title: "반사파 처리 장치", inventors: "손송호, 한상철, 양형석, 임성우, 신용준, 이건석, 방수식, 이영호 및 권구영", appNo: "10-2016-0142899", appDate: "2016-10-31", regNo: "10-2014582", regDate: "2019-08-20", applicant: "한국전력공사" },
+    { status: "등록", country: "대한민국", title: "반사파 처리 장치", inventors: "손송호, 신용준, 양형석, 임성우, 한상철, 권구영, 방수식, 이건석 및 이영호", appNo: "10-2017-0105092", appDate: "2017-08-18", regNo: "10-1958299", regDate: "2019-03-08", applicant: "한국전력공사" },
+    { status: "등록", country: "대한민국", title: "전기적 신호를 이용한 구조물 보강재 진단 방법 및 장치", inventors: "임윤묵, 신용준, 방수식 및 윤승현", appNo: "10-2017-0048955", appDate: "2017-04-17", regNo: "10-1904320", regDate: "2018-09-27", applicant: "연세대학교 산학협력단" }
+  ],
+
+  /* 저널 지표 (JCR 최신 기준). top = JCR 상위 %(JIF 백분위 기준), Q등급은 자동 계산
+     (상위 25% 이하 Q1, 50% 이하 Q2, 75% 이하 Q3, 그 외 Q4).
+     names 는 논문 DB에 찍히는 저널명 표기들입니다. 매년 6월 JCR 발표 후 갱신하세요. */
+  journals: [
+    { names: ["IEEE Transactions on Industrial Electronics"], index: "SCIE", if: 7.4, top: 4.3 },
+    { names: ["IEEE Transactions on Instrumentation and Measurement"], index: "SCIE", if: 7.0, top: 5.6 },
+    { names: ["Measurement"], index: "SCIE", if: 6.1, top: 10.3 },
+    { names: ["IEEE Sensors Journal"], index: "SCIE", if: 4.5, top: 24.1 },
+    { names: ["IEEE Access"], index: "SCIE", if: 3.6, top: 41.8, check: "JCR 2024 기준 값, 최신 값 확인 필요" },
+    { names: ["IEEE Transactions on Applied Superconductivity"], index: "SCIE", if: 1.8, top: 72.0 },
+    { names: ["Physica C: Superconductivity and its Applications", "Physica C Superconductivity"], index: "SCIE", if: 1.5, top: 75.9 }
   ],
 
   joinUs: {

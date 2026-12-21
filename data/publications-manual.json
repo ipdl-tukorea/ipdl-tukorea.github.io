@@ -1,36 +1,45 @@
 {
-  "_설명": "자동 수집(OpenAlex·ORCID)을 보충하는 파일입니다. overrides = 자동 수집된 논문 고치기/숨기기(doi 또는 title로 찾음), extra = DB에 없는 논문(심사 중 원고 등) 직접 추가. category: ij 국제저널, ic 국제학술대회, dj 국내저널, dc 국내학술대회, ms 심사중/프리프린트",
+  "_설명": "자동 수집(OpenAlex·ORCID)을 보충하는 파일입니다. overrides = 자동 수집된 논문 고치기/숨기기(doi 또는 title로 찾음), extra = DB에 없는 논문 직접 추가(국내 학술대회는 DBpia에서 확인). category: ij 국제저널, ic 국제학술대회, dj 국내저널, dc 국내학술대회, ms 심사 중. 프리프린트(SSRN·arXiv 등)는 status가 없으면 자동으로 빠집니다.",
   "overrides": [
     { "title": "DESIGN AND ANLYSIS OF REINFORCING DISTRESSED BRIDGE ABUTMENTS", "hide": true, "note": "동명이인 논문" },
-    { "doi": "10.2139/ssrn.6045180", "hide": true, "note": "관리표에서 홈페이지 비표시(P003)" },
-    { "doi": "10.2139/ssrn.5528627", "hide": true, "note": "2026 SSRN 버전과 중복되는 이전 버전" },
-    { "doi": "10.2139/ssrn.5138414", "newTitle": "Transformer Model-Based Monitoring Technique for Pipelines Corrosion", "authors": ["Jongjae Lee", "Gibum Joung", "Hong Gi Park", "Su Sik Bang"], "corr": [3], "status": "Under Review", "venue": "IEEE Access" },
+    { "doi": "10.2139/ssrn.6045180", "hide": true },
+    { "doi": "10.2139/ssrn.5528627", "hide": true },
+    { "doi": "10.2139/ssrn.7111681", "hide": true },
+    { "doi": "10.2139/ssrn.5138414", "newTitle": "Transformer Model-Based Monitoring Technique for Pipelines Corrosion", "authors": ["Jongjae Lee", "Gibum Joung", "Hong Gi Park", "Su Sik Bang"], "corr": [3], "status": "Under Review", "venue": "IEEE Access", "category": "ms", "dropLink": true },
     { "doi": "10.1097/01.tp.0001251284.40094.2b", "category": "ic", "note": "Conference abstract", "newTitle": "Edge-AI-Enabled Aptamer Impedance Biosensor for Real-Time Point-of-Care Tacrolimus Therapeutic Drug Monitoring" },
-    { "doi": "10.5370/kiee.2026.75.7.1524", "newTitle": "인공지능 기반 전력 설비 이상 탐지를 위한 다변량 시계열 윈도우 크기 최적화 기법", "authors": ["기나혜", "양동제", "이선우", "김병훈", "방수식"], "venue": "대한전기학회논문지", "figure": "assets/img/papers/P028.jpg" },
-    { "doi": "10.5573/ieie.2022.59.5.31", "newTitle": "시간-주파수 분석을 통한 초음파 신호 간의 시간 차 추정", "authors": ["방수식", "이승우", "김성섭", "권영민"], "venue": "전자공학회논문지", "figure": "assets/img/papers/P029.jpg" },
-    { "doi": "10.7734/coseik.2018.31.6.367", "newTitle": "전기적 신호의 반사파 측정법을 적용한 부식 진단 기술의 개발 및 시뮬레이션", "authors": ["윤승현", "방수식", "신용준", "임윤묵"], "venue": "한국전산구조공학회논문집" },
-    { "doi": "10.1109/tim.2026.3660412", "figure": "assets/img/papers/P007.jpg", "corr": [7] },
-    { "doi": "10.1016/j.measurement.2025.119504", "figure": "assets/img/papers/P008.jpg", "corr": [3] },
-    { "doi": "10.1109/tie.2023.3274867", "figure": "assets/img/papers/P009.jpg" },
-    { "doi": "10.1109/tasc.2023.3254495", "figure": "assets/img/papers/P010.jpg" },
-    { "doi": "10.1109/tasc.2023.3240379", "figure": "assets/img/papers/P011.jpg" },
-    { "doi": "10.1109/tasc.2023.3237126", "figure": "assets/img/papers/P012.jpg" }
+    { "doi": "10.5370/kiee.2026.75.7.1524", "newTitle": "인공지능 기반 전력 설비 이상 탐지를 위한 다변량 시계열 윈도우 크기 최적화 기법", "authors": ["기나혜", "양동제", "이선우", "김병훈", "방수식"], "venue": "전기학회논문지", "pages": "1524-1534", "index": "KCI 등재" },
+    { "doi": "10.5573/ieie.2022.59.5.31", "newTitle": "시간-주파수 분석을 통한 초음파 신호 간의 시간 차 추정", "authors": ["방수식", "이승우", "김성섭", "권영민"], "venue": "전자공학회논문지", "pages": "31-38", "index": "KCI 우수등재" },
+    { "doi": "10.7734/coseik.2018.31.6.367", "newTitle": "전기적 신호의 반사파 측정법을 적용한 부식 진단 기술의 개발 및 시뮬레이션", "authors": ["윤승현", "방수식", "신용준", "임윤묵"], "venue": "한국전산구조공학회논문집", "pages": "367-372", "index": "KCI 등재" },
+    { "title": "EMTP Simulations and Analysis for Detection of Fault Location in High Temperature Superconducting Cables", "newTitle": "고온 초전도 케이블 고장점 탐지를 위한 EMTP 시뮬레이션 및 분석", "authors": ["방수식", "장승진", "이건석", "권구영", "이영호", "황민제", "손송호", "박기준", "신용준"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "357-358", "month": 7, "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE06510638" },
+    { "doi": "10.1109/tim.2026.3660412", "corr": [7] },
+    { "doi": "10.1016/j.measurement.2025.119504", "corr": [3] }
   ],
   "extra": [
-    {
-      "title": "Robust Defect Localization in Guided-Wave Testing of Pipelines: A Self-Semi-Supervised Learning Framework",
-      "authors": ["Gyu Dong Kim", "Young Eun Choi", "Hong Gi Park", "Kwangeon Kim", "Su Sik Bang"],
-      "corr": [4], "venue": "IEEE Transactions on Industrial Informatics", "year": 2026, "category": "ms", "status": "Under Review"
-    },
-    {
-      "title": "Enhancement of Time-Frequency Domain Reflectometry for HTS Cables via Connector Distortion Compensation",
-      "authors": ["Gyeong Hwan Ji", "Su Sik Bang", "Seung-Jin Chang"],
-      "venue": "IEEE Transactions on Applied Superconductivity", "year": 2026, "category": "ms", "status": "Under Review"
-    },
-    {
-      "title": "Edge-AI-Assisted Aptamer Impedance Biosensor for Tacrolimus Monitoring in Whole Blood: Analytical and Patient-Wise Clinical Evaluation",
-      "authors": ["Hyun-Su Park", "Jongjae Lee", "In-Woo Park", "Chang-Sub Kim", "Jung-Won Rho", "Honglin Piao", "Ji-Soo Yeo", "Jae-Suk Sung", "Su Sik Bang", "Joo-Han Lee", "Heon-Jin Choi"],
-      "venue": "ACS Sensors", "year": 2026, "category": "ms", "status": "Under Review"
-    }
+    { "title": "Robust Defect Localization in Guided-Wave Testing of Pipelines: A Self-Semi-Supervised Learning Framework", "authors": ["Gyu Dong Kim", "Young Eun Choi", "Hong Gi Park", "Kwangeon Kim", "Su Sik Bang"], "corr": [4], "venue": "IEEE Transactions on Industrial Informatics", "year": 2026, "category": "ms", "status": "Under Review" },
+    { "title": "Enhancement of Time-Frequency Domain Reflectometry for HTS Cables via Connector Distortion Compensation", "authors": ["Gyeong Hwan Ji", "Su Sik Bang", "Seung-Jin Chang"], "venue": "IEEE Transactions on Applied Superconductivity", "year": 2026, "category": "ms", "status": "Under Review" },
+    { "title": "Edge-AI-Assisted Aptamer Impedance Biosensor for Tacrolimus Monitoring in Whole Blood: Analytical and Patient-Wise Clinical Evaluation", "authors": ["Hyun-Su Park", "Jongjae Lee", "In-Woo Park", "Chang-Sub Kim", "Jung-Won Rho", "Honglin Piao", "Ji-Soo Yeo", "Jae-Suk Sung", "Su Sik Bang", "Joo-Han Lee", "Heon-Jin Choi"], "venue": "ACS Sensors", "year": 2026, "category": "ms", "status": "Under Review" },
+
+    { "title": "전력설비 관점에서 본 배관 진단 기술의 현재와 미래", "authors": ["방수식"], "venue": "전기의 세계", "volume": "74", "issue": "12", "pages": "16-21", "year": 2025, "month": 12, "category": "dj", "note": "학회지 기고", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12492070" },
+
+    { "title": "유도초음파를 활용한 수소 배관 내부 부식 검출 가능성에 대한 실험적 규명", "authors": ["박혜영", "박홍기", "방수식"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "19-20", "year": 2026, "month": 7, "category": "dc", "note": "우수논문상", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12937590" },
+    { "title": "전력 인프라를 위한 위상공간 기반 반사파계측법", "authors": ["배민규", "김관건", "양동제", "방수식"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "27-28", "year": 2026, "month": 7, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12937594" },
+    { "title": "엣지 컴퓨팅 환경을 위한 전력설비 이상 탐지 모델 경량화", "authors": ["양동제", "기나혜", "방수식"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "2499-2500", "year": 2025, "month": 7, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12351962" },
+    { "title": "전력설비 이상 탐지를 위한 시계열 분석 구간 설정 기법", "authors": ["기나혜", "양동제", "이선우", "김병훈", "방수식"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "290-291", "year": 2025, "month": 7, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12350874" },
+    { "title": "전력설비 배관의 상태 모니터링 기술에서 온도 변화가 미치는 영향", "authors": ["김관건", "최현용", "정기범", "신한솔", "방수식"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "324-325", "year": 2025, "month": 7, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12350886" },
+    { "title": "배관 결함 크기에 따른 유도초음파 기반 반사파계측법의 검출 성능 평가", "authors": ["박홍기", "김규동", "정기범", "장승진", "도윤미", "방수식"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "84-85", "year": 2025, "month": 7, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12350773" },
+    { "title": "혼합 기체 조성비 추정을 위한 초음파 신호 간 시간 차 분석", "authors": ["최현용", "이시현", "이용경", "곽종근", "정기범", "방수식"], "venue": "한국통신학회 동계종합학술발표회 논문집", "pages": "166-167", "year": 2025, "month": 2, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12132072" },
+    { "title": "3차원 유한요소법을 활용한 배관 내 유도초음파 분석", "authors": ["이슬인", "김선혁", "도윤미", "방수식"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "2108-2109", "year": 2024, "month": 7, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11917425" },
+    { "title": "유도초음파 기반 반사파계측법을 통한 스테인리스 배관 결함 검출", "authors": ["정기범", "이종재", "양동제", "김선혁", "도윤미", "방수식"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "248-249", "year": 2024, "month": 7, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11916465" },
+    { "title": "배관 진단을 위한 유도초음파 송수신 모듈 설계", "authors": ["최영은", "이종재", "김선혁", "도윤미", "최문호", "방수식"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "250-251", "year": 2024, "month": 7, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11916466" },
+    { "title": "유도초음파 기반 반사파계측법을 통한 열교환기 결함 검출", "authors": ["이종재", "김선혁", "도윤미", "방수식"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "1782-1783", "year": 2023, "month": 7, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11512864" },
+    { "title": "유도 초음파 기반 시간-주파수 영역 반사파 계측법을 이용한 가공선로 진단법 개발", "authors": ["심연섭", "정종만", "방수식", "이종재", "장승진"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "1784-1785", "year": 2023, "month": 7, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11512865" },
+    { "title": "낮은 신호 대 잡음비의 초음파 신호를 위한 시간-주파수 분석", "authors": ["방수식", "이승우", "김성섭", "권영민"], "venue": "대한전자공학회 추계학술대회", "pages": "425-426", "year": 2021, "month": 11, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11027615" },
+    { "title": "효율적인 유량 측정 연산을 위한 CPU-GPU 결합 구조 기반의 초음파 신호 처리 기법", "authors": ["김성섭", "방수식", "권영민", "이승우"], "venue": "대한전자공학회 추계학술대회", "pages": "846-847", "year": 2021, "month": 11, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11027743" },
+    { "title": "피에조 센서를 이용한 탄소 강심 진단법", "authors": ["이승재", "지경환", "방수식", "신용준"], "venue": "대한전기학회 학술대회 논문집", "pages": "20-21", "year": 2021, "month": 10, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE10674468" },
+    { "title": "로지스틱 회귀분석 기반 전력 케이블 고장 확률 산정 기법 연구", "authors": ["정반석", "한예진", "지경환", "방수식", "권구영", "정연하", "장태인", "신용준"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "683-684", "year": 2020, "month": 7, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE10440366" },
+    { "title": "전기적 신호를 이용한 강연선의 부식 진단 기술의 시뮬레이션", "authors": ["윤승현", "이정운", "방수식", "신용준", "임윤묵"], "venue": "대한토목학회 정기학술대회", "pages": "563-564", "year": 2018, "month": 10, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE07616595" },
+    { "title": "전기적 신호를 이용한 강연선의 부식 진단에 관한 연구", "authors": ["윤승현", "방수식", "임지훈", "박태균", "신용준", "임윤묵"], "venue": "대한토목학회 정기학술대회", "pages": "1397-1398", "year": 2017, "month": 10, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE07297744" },
+    { "title": "온도 변화에 따른 초전도케이블 전파특성 분석", "authors": ["이건석", "지경환", "권구영", "방수식", "이영호", "박기준", "손송호", "신용준"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "1081-1082", "year": 2017, "month": 7, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE07232512" },
+    { "title": "선형 증폭기 사용에 따른 시간-주파수 영역 반사파 처리법 기준신호 왜곡 분석", "authors": ["지경환", "방수식", "이건석", "권구영", "이영호", "박기준", "손송호", "신용준"], "venue": "대한전기학회 하계학술대회 논문집", "pages": "685-686", "year": 2016, "month": 7, "category": "dc", "url": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE07011524" }
   ]
 }

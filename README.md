@@ -40,7 +40,14 @@ powershell -ExecutionPolicy Bypass -File scripts/update-publications.ps1
 - **심사 중 논문 추가**: `publications-manual.json`의 `extra`. 출판되어 DB에 잡히면 그 항목은 지웁니다.
 - **논문 숨기기·국문 제목·대표 그림**: `publications-manual.json`의 `overrides`(doi로 찾음).
 
+- **국내 학술대회**: DBpia(저자 '방수식', 기계공학 동명이인 제외)에서 확인해 `publications-manual.json`의 `extra`에 넣습니다.
+- **특허**: KIPRIS(발명자 '방수식')에서 확인해 `site-data.js`의 `patents`에 넣습니다. 출원이 등록되면 상태, 등록번호, 등록일을 고칩니다.
+- **저널 Q등급·상위 %**: `site-data.js`의 `journals`에 있습니다. 매년 6월 JCR이 발표되면 IF와 상위 %를 고칩니다. Q등급은 상위 %로 자동 계산합니다.
+
 ## 표시 규칙
+
+- 게재일은 Crossref의 실제 인쇄 출판일 기준입니다. 권·호가 아직 정해지지 않은 논문만 온라인 게재일로 표시합니다.
+- 프리프린트(SSRN, arXiv 등)는 표시하지 않습니다. 심사 중 원고만 `status: "Under Review"`로 직접 넣습니다.
 
 - 저자 중 **방수식 교수는 굵게**, IPDL 학생은 밑줄로 표시합니다. 학생은 `members`/`alumni`의 영문·국문 이름과 `aliases`로 찾습니다.
 - 교신저자(*)는 `publications-manual.json`의 `corr`(0부터 센 저자 순번)로 지정합니다.

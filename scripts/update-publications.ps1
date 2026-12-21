@@ -171,6 +171,30 @@ try {
 
 if ($order.Count -lt 5) { throw "가져온 논문이 너무 적습니다($($order.Count)건). 기존 파일을 유지합니다." }
 
+# ---------- 2-1. Crossref: 실제 인쇄(오프라인) 출판일·권·호·쪽 ----------
+# OpenAlex 날짜는 대부분 온라인 선공개일이므로, Crossref의 published-print 날짜를 우선 사용.
+# 아직 권·호가 배정되지 않은 논문은 온라인 게재일을 그대로 둠.
+foreach ($it in $order) {
+  if (-not $it.doi -or $it.doi -match '^10\.2139/') { continue }
+  try {
+    $c = (Get-Json "https://api.crossref.org/works/$([uri]::EscapeDataString($it.doi))?mailto=$MAILTO").message
+  } catch { continue }
+  $pp = $c.'published-print'.'date-parts'
+  if (-not $pp) { $pp = $c.'journal-issue'.'published-print'.'date-parts' }
+  if ($pp -and $pp[0] -and $pp[0][0]) {
+    $it.year = [int]$pp[0][0]
+    $it.month = if ($pp[0].Count -ge 2) { [int]$pp[0][1] } else { 0 }
+    $it | Add-Member -Force NoteProperty printed $true
+  } else {
+    $it | Add-Member -Force NoteProperty printed $false
+  }
+  if ($c.volume) { $it.volume = $c.volume }
+  if ($c.issue)  { $it.issue = $c.issue }
+  # IEEE 등은 '1-5' 같은 쪽수 대신 논문 번호(Art. no.)가 실제 서지 정보
+  if ($c.'article-number') { $it.pages = 'Art. no. ' + $c.'article-number' }
+  elseif ($c.page) { $it.pages = $c.page }
+}
+
 # ---------- 3. 수동 보충 파일 ----------
 $manualPath = Join-Path $Root 'data\publications-manual.json'
 $manual = [pscustomobject]@{ overrides = @(); extra = @() }
@@ -222,6 +246,9 @@ foreach ($it in $order) {
     }
     $it | Add-Member -Force NoteProperty category $cat
   }
+  # 프리프린트(SSRN·arXiv 등)는 '심사 중'으로 직접 표시한 것만 남김
+  if ($it.category -eq 'ms' -and -not $it.status) { continue }
+  if ($it.dropLink) { $it | Add-Member -Force NoteProperty doi ''; $it | Add-Member -Force NoteProperty url '' }
   if ($it.authors -is [string]) { $it.authors = @($it.authors -split '\s*,\s*|\s+and\s+' | Where-Object { $_ }) }
   [void]$out.Add([ordered]@{
     title    = $it.title
@@ -236,7 +263,8 @@ foreach ($it in $order) {
     url      = $it.url
     category = $it.category
     status   = $it.status
-    figure   = $it.figure
+    index    = $it.index
+    printed  = $it.printed
     note     = $it.note
     cited    = $it.cited
     corr     = @($it.corr)
