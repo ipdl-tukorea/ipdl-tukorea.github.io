@@ -229,7 +229,7 @@
             <div class="kw">${a.keywords.map(k => `<span class="tag">${esc(tr(k))}</span>`).join('')}</div>
             <p class="partners"><b>${T('연구 파트너', 'Partners')}</b> · ${esc(tr(a.partners))}</p></div></div>`).join('')}
         <div class="sec-title" style="margin-top:48px"><h2>Overview</h2></div>
-        <img class="overview-img" src="assets/img/research/overview${EN ? '-en' : ''}.svg?v=3" alt="${T('연구 흐름(계측, 신호·데이터 처리, AI 진단·예측, 산업 현장 적용)과 Wave 기반 진단 기술, 산업 데이터 처리 두 연구 분야 및 협력 연구기관', 'Research flow (sensing, signal processing, AI diagnosis and prognosis, field deployment) and our two research areas with partner institutions')}">
+        <img class="overview-img" src="assets/img/research/overview${EN ? '-en' : ''}.svg?v=4" alt="${T('연구 흐름(계측, 신호·데이터 처리, AI 진단·예측, 산업 현장 적용)과 Wave 기반 진단 기술, 산업 데이터 처리 두 연구 분야 및 협력 연구기관', 'Research flow (sensing, signal processing, AI diagnosis and prognosis, field deployment) and our two research areas with partner institutions')}">
       </div></section>`;
   }
 
