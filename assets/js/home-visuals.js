@@ -1,5 +1,5 @@
 /* 대문 그림 (사진 대신 캔버스로 그림)
-   - pipe  : 유도초음파가 배관을 따라 진행하다 결함에서 반사되는 장면
+   - pipe  : 유도초음파가 배관을 따라 진행하다 결함에서 반사되고, 센서 3개가 이를 기록해 결함을 찾는 장면
    - tfr   : 입사파·반사파의 시간-주파수 분포와 시간 파형
    - ridges: 여러 센서 채널의 시계열과 이상 징후
    화면 밖이거나 탭이 숨겨지면 멈추고, '동작 줄이기' 설정이면 정지 화면만 그립니다. */
@@ -43,17 +43,27 @@ window.IPDL_VISUALS = (function () {
   /* ---------- 배관 ---------- */
   function pipe(canvas, text) {
     const RINGS = 150, SEG = 44, DEFECT = 0.66, SPEED = 0.2, START = -0.12;
-    const HIT = (DEFECT - START) / SPEED, CYCLE = HIT * 2 + 0.6;
+    const HIT = (DEFECT - START) / SPEED, CYCLE = HIT * 2 + 1.8;
+    const SENSORS = [0.3, 0.48, 0.8];
+    const FOUND = HIT + (DEFECT - SENSORS[0]) / SPEED + 0.35;   // 반사파가 1번 센서까지 도달한 시각
+    const packet = d => Math.sin(d * 210 + d * d * 900);
+    // 센서 위치 s에서 시각 t에 측정되는 신호 (그림의 파동과 같은 식)
+    const measure = (s, t) => {
+      const a = s - (START + SPEED * t), b = s - (DEFECT - SPEED * (t - HIT));
+      let y = gauss(a, 0.034) * packet(a) * (s > DEFECT ? 0.62 : 1);
+      if (s < DEFECT && t > HIT) y += 0.72 * gauss(b, 0.034) * packet(b);
+      return y + 0.035 * Math.sin(t * 61 + s * 40) * Math.sin(t * 23 + s * 90);
+    };
     const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
     const unit = a => { const l = Math.hypot(...a); return a.map(v => v / l); };
     const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-    run(canvas, HIT + 1.1, (ctx, w, h, clock) => {
+    run(canvas, FOUND + 0.8, (ctx, w, h, clock) => {
       const narrow = w < 760;
       const A = narrow ? [-3.4, -2.3, -15] : [-4.6, -2.3, -17], B = narrow ? [2.5, -1.5, -4.2] : [4.3, 0.35, -4.1];
       const f = narrow ? Math.max(w * 1.15, h * 0.62) : Math.max(w * 0.62, h * 0.95);
-      const cx = w * (narrow ? 0.5 : w < 1200 ? 0.74 : 0.66), cy = narrow ? h - 295 : h * 0.5;
+      const cx = w * (narrow ? 0.5 : w < 1200 ? 0.74 : 0.66), cy = narrow ? h - 400 : h * 0.43;
       const axis = unit(sub(B, A)), u = unit(cross(axis, [0, 1, 0])), v = cross(u, axis);
       const t = clock % CYCLE;
       const inc = START + SPEED * t, ref = DEFECT - SPEED * (t - HIT), after = t > HIT;
@@ -114,21 +124,71 @@ window.IPDL_VISUALS = (function () {
         ctx.strokeStyle = rgba(c, Math.min(1, 0.08 + 0.42 * R.near + 0.55 * R.e)); arc(R, true);
       });
 
-      // 결함 표시
+      // 센서 띠: 배관을 감싼 띠와 그 위의 트랜스듀서
+      const at = (s, th, r) => project(A.map((a, k) => a + (B[k] - a) * s + (u[k] * Math.cos(th) + v[k] * Math.sin(th)) * r));
+      const small = narrow ? 11 : 13;
+      SENSORS.forEach((s, k) => {
+        const e = Math.min(1, gauss(s - inc, spread) + (after && s < DEFECT ? gauss(s - ref, spread) : 0));
+        const c = A.map((a, i) => a + (B[i] - a) * s), steel = mix([176, 198, 228], HOT, e), px = f / -c[2];
+        const facing = th => dot(u.map((x, i) => x * Math.cos(th) + v[i] * Math.sin(th)), c) < 0;
+        [-0.011, 0.011].forEach(o => {
+          ctx.beginPath(); let pen = false;
+          for (let j = 0; j <= 72; j++) { const th = j / 72 * Math.PI * 2; if (!facing(th)) { pen = false; continue; } const p = at(s + o, th, 1.03); pen ? ctx.lineTo(...p) : ctx.moveTo(...p); pen = true; }
+          ctx.strokeStyle = rgba(steel, 0.9); ctx.lineWidth = 1.4; ctx.stroke();
+        });
+        for (let j = 0; j < 14; j++) {
+          const th = (j + 0.5) / 14 * Math.PI * 2; if (!facing(th)) continue;
+          const box = r => [at(s - 0.009, th - 0.13, r), at(s + 0.009, th - 0.13, r), at(s + 0.009, th + 0.13, r), at(s - 0.009, th + 0.13, r)];
+          const lo = box(1.02), hi = box(1.13);
+          const poly = (p, fill) => { ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
+          for (let q = 0; q < 4; q++) poly([lo[q], lo[(q + 1) % 4], hi[(q + 1) % 4], hi[q]], rgba(mix([58, 82, 122], [150, 84, 48], e), 1));
+          poly(hi, rgba(steel, 1));
+        }
+        const [sx, sy] = project([c[0], c[1] + 1.13, c[2]]);
+        ctx.font = `700 ${small}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = rgba(mix([200, 216, 238], HOT, e), 1);
+        ctx.fillText('S' + (k + 1), sx, sy - Math.max(8, px * 0.1));
+      });
+
+      // 결함 표시: 반사파가 센서에 잡히면 위치를 찾아냄
+      const found = Math.max(0, Math.min(1, (t - FOUND) * 2.5)) * Math.min(1, (CYCLE - t) * 3);
       const n = u.map((x, i) => x * Math.cos(face) + v[i] * Math.sin(face));
       const [dx, dy] = project(Pd.map((p, i) => p + n[i] * 0.94));
       const unitPx = f / -Pd[2], rad = unitPx * (0.3 + 0.75 * flash);
       const glow = ctx.createRadialGradient(dx, dy, 0, dx, dy, rad);
       glow.addColorStop(0, `rgba(255,214,184,${0.55 + 0.45 * flash})`); glow.addColorStop(0.3, `rgba(255,140,84,${0.32 + 0.4 * flash})`); glow.addColorStop(1, 'rgba(255,120,70,0)');
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(dx, dy, rad, 0, 7); ctx.fill();
-      const lx = dx + unitPx * 0.1, ly = dy + unitPx * 1.6;
-      ctx.strokeStyle = 'rgba(255,205,170,.75)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(dx, dy); ctx.lineTo(lx, ly); ctx.stroke();
-      ctx.font = `700 ${narrow ? 12 : 14}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd9bf';
-      ctx.fillText(text.defect, lx, ly + 18);
+      if (found > 0) {
+        const q = unitPx * (0.44 + 0.5 * (1 - found)), arm = q * 0.45, ly = dy - unitPx * 1.5;
+        ctx.globalAlpha = found; ctx.strokeStyle = '#ffd9bf'; ctx.lineWidth = 1.8; ctx.beginPath();
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => { ctx.moveTo(dx + a * q, dy + b * (q - arm)); ctx.lineTo(dx + a * q, dy + b * q); ctx.lineTo(dx + a * (q - arm), dy + b * q); });
+        ctx.moveTo(dx, dy - q); ctx.lineTo(dx, ly); ctx.stroke();
+        ctx.font = `700 ${narrow ? 13 : 15}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd9bf';
+        ctx.fillText(text.found, dx, ly - 8); ctx.globalAlpha = 1;
+      }
+
+      // 센서별 측정 신호
+      const x0 = narrow ? 44 : w * 0.53, x1 = w - (narrow ? 18 : Math.max(24, (w - 1240) / 2 + 24));
+      const rowH = narrow ? 30 : Math.min(44, h * 0.055), yTop = h - rowH * 3 - (narrow ? 14 : h * 0.045);
+      const tx = q => x0 + (x1 - x0) * q / CYCLE, row = k => yTop + rowH * (k + 0.5);
+      SENSORS.forEach((s, k) => {
+        const y = row(k);
+        ctx.strokeStyle = 'rgba(160,186,224,.2)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+        ctx.font = `700 ${small}px ${FONT}`; ctx.textAlign = 'right'; ctx.fillStyle = '#c8d8ee'; ctx.fillText('S' + (k + 1), x0 - 10, y + 4);
+        if (found > 0 && s < DEFECT) {
+          const ex = tx(HIT + (DEFECT - s) / SPEED), ew = (x1 - x0) * 0.034;
+          ctx.fillStyle = `rgba(255,150,92,${0.24 * found})`; ctx.fillRect(ex - ew, y - rowH * 0.46, ew * 2, rowH * 0.92);
+        }
+        ctx.beginPath(); const end = tx(t);
+        for (let x = x0; x <= end; x += 1) { const yy = y - rowH * 0.44 * measure(s, (x - x0) / (x1 - x0) * CYCLE); x === x0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy); }
+        ctx.strokeStyle = '#9cc3f5'; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.fillStyle = '#ffb27a'; ctx.beginPath(); ctx.arc(end, y - rowH * 0.44 * measure(s, t), 2.6, 0, 7); ctx.fill();
+      });
+      if (found > 0) {
+        ctx.globalAlpha = found; ctx.font = `700 ${small}px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = '#ffd9bf';
+        ctx.fillText(text.reflected, tx(HIT + (DEFECT - SENSORS[0]) / SPEED) + (x1 - x0) * 0.045, row(0) - 9); ctx.globalAlpha = 1;
+      }
     });
   }
-
   /* ---------- 01 시간-주파수 분포 ---------- */
   function tfr(canvas, text) {
     const W = 260, H = 130, off = document.createElement('canvas'); off.width = W; off.height = H;

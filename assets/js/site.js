@@ -181,7 +181,7 @@
   /* ---------- Home ---------- */
   // 연구 분야 그림: site-data.js의 research 순서와 같음 (그리는 코드는 home-visuals.js)
   const AREA_ART = [['tfr', T('입사파와 결함 반사파의 시간-주파수 분포', 'Time-frequency distribution of the incident wave and the defect reflection')], ['ridges', T('여러 센서 채널의 시계열에서 나타난 이상 징후', 'An anomaly appearing across multi-channel sensor data')]];
-  const ART_WORDS = { defect: T('결함', 'Defect'), incident: T('입사파', 'Incident wave'), reflected: T('결함 반사파', 'Defect reflection'), anomaly: T('이상 징후', 'Anomaly') };
+  const ART_WORDS = { found: T('결함 탐지', 'Defect detected'), incident: T('입사파', 'Incident wave'), reflected: T('결함 반사파', 'Defect reflection'), anomaly: T('이상 징후', 'Anomaly') };
   const areaArt = i => `<canvas class="art" role="img" aria-label="${AREA_ART[i][1]}"></canvas>`;
   const drawAreas = () => document.querySelectorAll('.art').forEach((c, i) => window.IPDL_VISUALS[AREA_ART[i][0]](c, ART_WORDS));
 

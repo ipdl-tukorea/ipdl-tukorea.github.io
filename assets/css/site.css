@@ -293,7 +293,7 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 720px) {
   :root { --pad: 18px; }
   .section { padding: 52px 0 60px; }
-  .hero .wrap { min-height: 0; justify-content: flex-start; padding-top: 48px; padding-bottom: 330px; }
+  .hero .wrap { min-height: 0; justify-content: flex-start; padding-top: 48px; padding-bottom: 455px; }
   .hero h1 { font-size: clamp(30px, 9.2vw, 40px); }
   .hero .tagline { font-size: 19px; margin-top: 26px; }
   .page-head h1 { font-size: 30px; }
