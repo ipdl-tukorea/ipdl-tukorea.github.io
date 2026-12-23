@@ -123,7 +123,9 @@ window.IPDL_EN = {
 
   /* 모집 */
   "5기 학부연구생": "Undergraduate Researchers (Cohort 5)",
-  "2026년 12월 중 모집 중": "Recruiting during December 2026",
+  "모집 종료": "Closed",
+  "추가 모집": "Next Recruitment",
+  "2027년 3월 예정": "Planned for March 2027",
   "4.5기 학부연구생": "Undergraduate Researchers (Cohort 4.5)",
   "5기 학부연구생 인턴": "Undergraduate Research Interns (Cohort 5)",
   "2026년 기준 3·4학년 대상 · 2026년 9월 현재 모집 중": "For 3rd- and 4th-year students (as of 2026) · Open as of Sep. 2026",

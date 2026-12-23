@@ -182,21 +182,21 @@
   function renderHome() {
     const L = D.lab;
     const ongoing = D.projects.filter(p => p.status === '진행중');
+    const AREA_ART = [['tfr', T('입사파와 결함 반사파의 시간-주파수 분포', 'Time-frequency distribution of the incident wave and the defect reflection')], ['ridges', T('여러 센서 채널의 시계열에서 나타난 이상 징후', 'An anomaly appearing across multi-channel sensor data')]];
     main().innerHTML = `
-      <section class="hero"><div class="wrap">
-        <div class="label">${esc(EN ? L.univEn : L.univEn)}</div>
+      <section class="hero"><canvas class="hero-art" aria-hidden="true"></canvas><div class="wrap">
         <h1>Intelligent Prognostics<br>&amp; Diagnostics Lab.</h1>
         <div class="ko">${EN ? 'Tech University of Korea' : esc(L.univ) + ' · ' + esc(L.nameKo)}</div>
         <p class="tagline">${esc(tr(L.tagline))}</p>
         <p class="intro">${L.intro.map(s => esc(tr(s))).join(' ')}</p>
-        <div class="actions"><a class="btn" href="research.html">${T('연구 분야 보기 →', 'Our Research →')}</a><a class="btn ghost" href="contact.html">${T('대학원생·학부연구생 모집', 'Join Us')}</a></div>
+        <div class="actions"><a class="btn" href="research.html">${T('연구 분야 보기 →', 'Our Research →')}</a><a class="btn ghost" href="contact.html">${T('모집 안내', 'Join Us')}</a></div>
       </div></section>
 
       <section class="section"><div class="wrap">
         <div class="sec-title"><div><h2>Research Areas</h2><div class="sub">${T('산업 인프라의 상태진단·모니터링과 센서 데이터 분석 기술을 연구합니다.', 'We study condition diagnosis and monitoring of industrial infrastructure and sensor data analytics.')}</div></div><a class="more" href="research.html">${T('자세히 →', 'More →')}</a></div>
-        <div class="areas">${D.research.map(a => `
-          <article class="card area"><div class="img" style="background-image:url('${a.image}')"></div><div class="body">
-            <div class="label">${esc(a.no)}${EN ? '' : ' · ' + esc(a.en)}</div><h3>${esc(EN ? a.en : a.ko)}</h3><p>${esc(tr(a.text))}</p>
+        <div class="areas">${D.research.map((a, i) => `
+          <article class="card area"><canvas class="art" role="img" aria-label="${AREA_ART[i][1]}"></canvas><div class="body">
+            <h3>${esc(EN ? a.en : a.ko)}</h3>${EN ? '' : `<div class="en">${esc(a.en)}</div>`}<p>${esc(tr(a.text))}</p>
             <div class="kw">${a.keywords.map(k => `<span class="tag">${esc(tr(k))}</span>`).join('')}</div></div></article>`).join('')}
         </div>
       </div></section>
@@ -216,6 +216,10 @@
         <div><h2>Join IPDL</h2><p>${T('예측·진단 연구를 함께할 대학원생과 학부연구생을 기다립니다.', 'We are looking for graduate students and undergraduate researchers to join our prognostics and diagnostics research.')}</p></div>
         <a class="btn" href="contact.html" style="background:#fff;color:var(--navy)">${T('모집 안내 보기 →', 'How to Join →')}</a>
       </div></div></section>`;
+    const V = window.IPDL_VISUALS;
+    const words = { defect: T('결함', 'Defect'), incident: T('입사파', 'Incident wave'), reflected: T('결함 반사파', 'Defect reflection'), anomaly: T('이상 징후', 'Anomaly') };
+    V.pipe($('.hero-art'), words);
+    document.querySelectorAll('.area .art').forEach((c, i) => V[AREA_ART[i][0]](c, words));
   }
 
   /* ---------- Research ---------- */
