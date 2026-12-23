@@ -179,10 +179,15 @@
   const main = () => $('#main');
 
   /* ---------- Home ---------- */
+  // 연구 분야 그림: site-data.js의 research 순서와 같음 (그리는 코드는 home-visuals.js)
+  const AREA_ART = [['tfr', T('입사파와 결함 반사파의 시간-주파수 분포', 'Time-frequency distribution of the incident wave and the defect reflection')], ['ridges', T('여러 센서 채널의 시계열에서 나타난 이상 징후', 'An anomaly appearing across multi-channel sensor data')]];
+  const ART_WORDS = { defect: T('결함', 'Defect'), incident: T('입사파', 'Incident wave'), reflected: T('결함 반사파', 'Defect reflection'), anomaly: T('이상 징후', 'Anomaly') };
+  const areaArt = i => `<canvas class="art" role="img" aria-label="${AREA_ART[i][1]}"></canvas>`;
+  const drawAreas = () => document.querySelectorAll('.art').forEach((c, i) => window.IPDL_VISUALS[AREA_ART[i][0]](c, ART_WORDS));
+
   function renderHome() {
     const L = D.lab;
     const ongoing = D.projects.filter(p => p.status === '진행중');
-    const AREA_ART = [['tfr', T('입사파와 결함 반사파의 시간-주파수 분포', 'Time-frequency distribution of the incident wave and the defect reflection')], ['ridges', T('여러 센서 채널의 시계열에서 나타난 이상 징후', 'An anomaly appearing across multi-channel sensor data')]];
     main().innerHTML = `
       <section class="hero"><canvas class="hero-art" aria-hidden="true"></canvas><div class="wrap">
         <h1>Intelligent Prognostics<br>&amp; Diagnostics Lab.</h1>
@@ -195,7 +200,7 @@
       <section class="section"><div class="wrap">
         <div class="sec-title"><div><h2>Research Areas</h2><div class="sub">${T('산업 인프라의 상태진단·모니터링과 센서 데이터 분석 기술을 연구합니다.', 'We study condition diagnosis and monitoring of industrial infrastructure and sensor data analytics.')}</div></div><a class="more" href="research.html">${T('자세히 →', 'More →')}</a></div>
         <div class="areas">${D.research.map((a, i) => `
-          <article class="card area"><canvas class="art" role="img" aria-label="${AREA_ART[i][1]}"></canvas><div class="body">
+          <article class="card area">${areaArt(i)}<div class="body">
             <h3>${esc(EN ? a.en : a.ko)}</h3>${EN ? '' : `<div class="en">${esc(a.en)}</div>`}<p>${esc(tr(a.text))}</p>
             <div class="kw">${a.keywords.map(k => `<span class="tag">${esc(tr(k))}</span>`).join('')}</div></div></article>`).join('')}
         </div>
@@ -216,18 +221,16 @@
         <div><h2>Join IPDL</h2><p>${T('예측·진단 연구를 함께할 대학원생과 학부연구생을 기다립니다.', 'We are looking for graduate students and undergraduate researchers to join our prognostics and diagnostics research.')}</p></div>
         <a class="btn" href="contact.html" style="background:#fff;color:var(--navy)">${T('모집 안내 보기 →', 'How to Join →')}</a>
       </div></div></section>`;
-    const V = window.IPDL_VISUALS;
-    const words = { defect: T('결함', 'Defect'), incident: T('입사파', 'Incident wave'), reflected: T('결함 반사파', 'Defect reflection'), anomaly: T('이상 징후', 'Anomaly') };
-    V.pipe($('.hero-art'), words);
-    document.querySelectorAll('.area .art').forEach((c, i) => V[AREA_ART[i][0]](c, words));
+    window.IPDL_VISUALS.pipe($('.hero-art'), ART_WORDS);
+    drawAreas();
   }
 
   /* ---------- Research ---------- */
   function renderResearch() {
     main().innerHTML = pageHead('Research', 'Research Areas', T('산업 인프라 진단 · 센서 신호 분석 · 인공지능', 'Infrastructure Diagnostics · Sensor Signal Analysis · Artificial Intelligence')) + `
       <section class="section"><div class="wrap">
-        ${D.research.map(a => `<div class="area-detail">
-          <img src="${a.image}" alt="">
+        ${D.research.map((a, i) => `<div class="area-detail">
+          ${areaArt(i)}
           <div><div class="num">${esc(a.no)}</div><h2>${esc(EN ? a.en : a.ko)}</h2>${EN ? '' : `<div class="en">${esc(a.en)}</div>`}
             <p>${esc(tr(a.text))}</p>
             <div class="kw">${a.keywords.map(k => `<span class="tag">${esc(tr(k))}</span>`).join('')}</div>
@@ -235,6 +238,7 @@
         <div class="sec-title" style="margin-top:48px"><h2>Overview</h2></div>
         <img class="overview-img" src="assets/img/research/overview${EN ? '-en' : ''}.svg?v=4" alt="${T('연구 흐름(계측, 신호·데이터 처리, AI 진단·예측, 산업 현장 적용)과 Wave 기반 진단 기술, 산업 데이터 처리 두 연구 분야 및 협력 연구기관', 'Research flow (sensing, signal processing, AI diagnosis and prognosis, field deployment) and our two research areas with partner institutions')}">
       </div></section>`;
+    drawAreas();
   }
 
   /* ---------- Professor ---------- */
