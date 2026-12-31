@@ -124,7 +124,11 @@ window.IPDL_PUBLICATIONS = {
     },
     {
       "title": "A Global-Local Fourier Network for Adjacent Defect Separation in Guided-Wave Testing",
-      "authors": [],
+      "authors": [
+        "Young Eun Choi",
+        "Gyu Dong Kim",
+        "Su Sik Bang"
+      ],
       "venue": "Journal of Electrical Engineering & Technology",
       "year": 2026,
       "month": 12,
@@ -139,7 +143,9 @@ window.IPDL_PUBLICATIONS = {
       "printed": null,
       "note": null,
       "cited": null,
-      "corr": [],
+      "corr": [
+        2
+      ],
       "source": "manual"
     },
     {
