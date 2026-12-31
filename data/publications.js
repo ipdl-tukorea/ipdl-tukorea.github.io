@@ -4,7 +4,7 @@ window.IPDL_PUBLICATIONS = {
   "sources": {
     "openalex": 37,
     "orcid_only": 1,
-    "manual": 24
+    "manual": 25
   },
   "items": [
     {
@@ -120,6 +120,26 @@ window.IPDL_PUBLICATIONS = {
       "corr": [
         null
       ],
+      "source": "manual"
+    },
+    {
+      "title": "A Global-Local Fourier Network for Adjacent Defect Separation in Guided-Wave Testing",
+      "authors": [],
+      "venue": "Journal of Electrical Engineering & Technology",
+      "year": 2026,
+      "month": 12,
+      "volume": null,
+      "issue": null,
+      "pages": null,
+      "doi": null,
+      "url": null,
+      "category": "ms",
+      "status": "Under Review",
+      "index": null,
+      "printed": null,
+      "note": null,
+      "cited": null,
+      "corr": [],
       "source": "manual"
     },
     {
